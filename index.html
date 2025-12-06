@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tourist Awareness Guide - Visakhapatnam</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script type="module">
+      import { createIcons, MapPin, Building, Car, Utensils, Star } from 'https://unpkg.com/lucide@latest/dist/umd/lucide.js';
+      createIcons({
+          icons: { MapPin, Building, Car, Utensils, Star },
+          attrs: { class: 'w-5 h-5 inline-block align-text-bottom mr-2' }
+      });
+    </script>
+
+    <style>
+        /* Base styles for the content sections */
+        .tab-content {
+            display: none; /* Hide all content by default */
+        }
+        /* Style for the active tab content */
+        .tab-content.active {
+            display: block;
+        }
+        /* Style for the active tab button */
+        .tab-button.active {
+            background-color: rgb(79, 70, 229);
+            color: white;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        /* Styling for the content cards */
+        .info-card {
+            padding: 1rem;
+            background-color: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgb(243, 244, 246);
+            transition: all 300ms;
+        }
+        .info-card:hover {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans p-4">
+
+    <header class="text-center py-6 bg-white shadow-md mb-6 rounded-lg max-w-4xl mx-auto">
+        <h1 class="text-3xl font-extrabold text-indigo-700">Explore Visakhapatnam 🌴</h1>
+        <p class="text-gray-500 mt-1">Your quick guide to places, stay, travel, and food.</p>
+    </header>
+
+    <main class="max-w-4xl mx-auto">
+        
+        <div class="mb-6 p-4 bg-white rounded-xl shadow-inner">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Where do you want to explore?</label>
+                    <input type="text" id="where-input" placeholder="e.g., Beach, Downtown, North..." class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-indigo-600">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">User Type</label>
+                    <select id="user-type" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-indigo-600">
+                        <option value="tourist">Tourist</option>
+                        <option value="local">Local</option>
+                        <option value="business">Business Traveler</option>
+                        <option value="family">Family</option>
+                        <option value="adventure">Adventure Seeker</option>
+                    </select>
+                </div>
+            </div>
+            <button onclick="filterByLocation()" class="w-full px-4 py-2 bg-indigo-600 text-white font-semibold rounded-lg hover:bg-indigo-700 transition">Search</button>
+        </div>
+        
+        <div class="flex flex-wrap justify-center space-x-2 md:space-x-4 mb-6 p-2 bg-white rounded-xl shadow-inner">
+            <button id="tab-nearby" data-tab="nearby-places" class="tab-button active flex items-center px-4 py-2 rounded-lg font-semibold text-gray-700 transition duration-200">
+                <i data-lucide="map-pin"></i> Nearby Places
+            </button>
+            <button id="tab-stay" data-tab="stay" class="tab-button flex items-center px-4 py-2 rounded-lg font-semibold text-gray-700 transition duration-200">
+                <i data-lucide="building"></i> Stay Options
+            </button>
+            <button id="tab-travel" data-tab="travel" class="tab-button flex items-center px-4 py-2 rounded-lg font-semibold text-gray-700 transition duration-200">
+                <i data-lucide="car"></i> Travel Info
+            </button>
+            <button id="tab-food" data-tab="food" class="tab-button flex items-center px-4 py-2 rounded-lg font-semibold text-gray-700 transition duration-200">
+                <i data-lucide="utensils"></i> Food & Dining
+            </button>
+        </div>
+
+        <div id="content-container">
+
+            <section id="nearby-places" class="tab-content active space-y-4">
+                <h2 class="text-2xl font-bold text-gray-800 mb-3">Must-See Tourist Spots</h2>
+                <div id="nearby-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    </div>
+            </section>
+
+            <section id="stay" class="tab-content space-y-4">
+                <h2 class="text-2xl font-bold text-gray-800 mb-3">Recommended Hotels & Lodges</h2>
+                <div id="stay-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    </div>
+            </section>
+
+            <section id="travel" class="tab-content space-y-4">
+                <h2 class="text-2xl font-bold text-gray-800 mb-3">Local Transport & Tips</h2>
+                <div id="travel-list" class="space-y-4">
+                    </div>
+            </section>
+
+            <section id="food" class="tab-content space-y-4">
+                <h2 class="text-2xl font-bold text-gray-800 mb-3">Top Rated Restaurants</h2>
+                <div id="food-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    </div>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        // --- 1. MOCK DATA (Pretend this data comes from an API) ---
+        const data = {
+            'nearby-places': [
+                { name: "Kailasagiri Hill Park", type: "Park/Viewpoint", distance: "6 km", rating: 4.5, description: "Panoramic views of the city and coast." },
+                { name: "Submarine Museum", type: "Historical Site", distance: "4 km", rating: 4.7, description: "Visit a real decommissioned submarine!" },
+                { name: "Rushikonda Beach", type: "Beach", distance: "12 km", rating: 4.3, description: "Best spot for watersports and relaxation." },
+            ],
+            'stay': [
+                { name: "Coastal Residency", type: "Hotel", price: "$60/night", rating: 4.2, contact: "0891-1234567" },
+                { name: "Sunrise Apartments", type: "Homestay", price: "$40/night", rating: 4.8, contact: "0891-9876543" },
+                { name: "The Grand Bay", type: "Luxury Hotel", price: "$150/night", rating: 4.9, contact: "0891-5550000" },
+            ],
+            'travel': [
+                { name: "Local Bus System", details: "Extensive network, very affordable. Use the 'V' series for beach routes.", contact: "V-Bus Helpdesk: 1800-222-333" },
+                { name: "Auto Rickshaws", details: "Convenient for short distances. Always agree on the fare *before* starting the journey.", contact: "Recommended fare chart available online." },
+                { name: "App-Based Cabs (Uber/Ola)", details: "Best for fixed prices and long-distance comfort. Widely available.", contact: "Check app for current rates." },
+            ],
+            'food': [
+                { name: "Sea Inn Restaurant", cuisine: "Local Seafood", rating: 4.6, cost: "$$", address: "Near RK Beach Rd" },
+                { name: "Tycoon Multi-Cuisine", cuisine: "Indian, Chinese", rating: 4.4, cost: "$$$", address: "Daba Gardens" },
+                { name: "Sweet Magic", cuisine: "Local Sweets & Snacks", rating: 4.8, cost: "$", address: "Various locations" },
+            ]
+        };
+
+        // --- 2. JAVASCRIPT LOGIC ---
+
+        // Function to filter by location and user type
+        function filterByLocation() {
+            const where = document.getElementById('where-input').value.toLowerCase();
+            const userType = document.getElementById('user-type').value;
+            
+            if (!where.trim()) {
+                alert('Please enter a location to explore!');
+                return;
+            }
+            
+            console.log(`Searching for: ${where}, User Type: ${userType}`);
+            alert(`Searching places in "${where}" for ${userType} users...`);
+            
+            // You can add filtering logic here based on location
+            switchTab('nearby-places');
+        }
+
+        // Function to handle tab switching
+        function switchTab(tabId) {
+            // 1. Deactivate all tab buttons and content sections
+            document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+
+            // 2. Activate the selected button and content section
+            document.querySelector(`[data-tab="${tabId}"]`).classList.add('active');
+            document.getElementById(tabId).classList.add('active');
+
+            // 3. Render content for the active tab (since content might be complex)
+            renderContent(tabId);
+        }
+
+        // Function to generate the HTML for a single info card
+        function createInfoCardHTML(item, tabId) {
+            let details = '';
+            let titleLink = `<h3 class="font-bold text-lg text-indigo-700">${item.name}</h3>`;
+
+            if (tabId === 'nearby-places') {
+                details = `<p class="text-sm text-gray-600">${item.type} | ${item.distance} away</p>
+                           <p class="text-gray-700 mt-2">${item.description}</p>
+                           <div class="mt-2"><i data-lucide="star" class="w-4 h-4 text-yellow-500 fill-yellow-500 mr-1"></i> ${item.rating}</div>`;
+            } else if (tabId === 'stay') {
+                details = `<p class="text-sm text-gray-600">${item.type} | ${item.price}</p>
+                           <p class="text-gray-700 mt-1">Contact: <a href="tel:${item.contact}" class="text-blue-500">${item.contact}</a></p>
+                           <div class="mt-2"><i data-lucide="star" class="w-4 h-4 text-yellow-500 fill-yellow-500 mr-1"></i> ${item.rating}</div>`;
+            } else if (tabId === 'travel') {
+                // Travel uses a simpler structure
+                titleLink = `<h3 class="font-bold text-lg text-gray-800">${item.name}</h3>`;
+                details = `<p class="text-gray-700 mt-1">${item.details}</p>
+                           <p class="text-sm text-gray-500 mt-1">${item.contact}</p>`;
+            } else if (tabId === 'food') {
+                details = `<p class="text-sm text-gray-600">${item.cuisine} | ${item.cost}</p>
+                           <p class="text-gray-700 mt-1">Address: ${item.address}</p>
+                           <div class="mt-2"><i data-lucide="star" class="w-4 h-4 text-yellow-500 fill-yellow-500 mr-1"></i> ${item.rating}</div>`;
+            }
+
+            return `<div class="info-card">${titleLink}${details}</div>`;
+        }
+
+        // Renders all the content for a given tab
+        function renderContent(tabId) {
+            const listElement = document.getElementById(`${tabId}-list`);
+            const tabData = data[tabId];
+
+            if (!tabData) return; // Exit if no data for the tab
+
+            // Generate all card HTML
+            const cardsHTML = tabData.map(item => createInfoCardHTML(item, tabId)).join('');
+            
+            // Inject into the DOM
+            listElement.innerHTML = cardsHTML;
+
+            // Re-create icons for the newly added HTML content
+            if (window.createIcons) {
+                window.createIcons();
+            }
+        }
+
+        // --- 3. INITIALIZATION ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // Attach event listeners to all tab buttons
+            document.querySelectorAll('.tab-button').forEach(button => {
+                button.addEventListener('click', () => {
+                    const tabId = button.getAttribute('data-tab');
+                    switchTab(tabId);
+                });
+            });
+
+            // Load the default tab ('nearby-places') on page load
+            switchTab('nearby-places');
+        });
+    </script>
+</body>
+</html>
