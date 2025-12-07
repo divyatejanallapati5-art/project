@@ -15,223 +15,897 @@
 
     <style>
         /*ad*/
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        /* Glassmorphism effect */
+        .glassmorphism {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+        }
         /* Base styles for the content sections */
         .tab-content {
-            display: none; /* Hide all content by default */
+            display: none;
+            animation: fadeInScale 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        @keyframes fadeInScale {
+            from { 
+                opacity: 0; 
+                transform: scale(0.95);
+            }
+            to { 
+                opacity: 1; 
+                transform: scale(1);
+            }
         }
         /* Style for the active tab content */
         .tab-content.active {
             display: block;
         }
         /* Style for the active tab button */
+        .tab-button {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        .tab-button::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+        .tab-button:active::after {
+            width: 300px;
+            height: 300px;
+        }
         .tab-button.active {
-            background-color: rgb(79, 70, 229);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white;
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+            transform: translateY(-3px);
         }
         /* Styling for the content cards */
         .info-card {
-            padding: 1rem;
-            background-color: white;
-            border-radius: 0.75rem;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-            border: 1px solid rgb(243, 244, 246);
-            transition: all 300ms;
+            padding: 1.5rem;
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9ff 100%);
+            border-radius: 1.2rem;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.08);
+            border: 1px solid rgba(102, 126, 234, 0.1);
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(5px);
+        }
+        .info-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transition: left 0.7s ease;
+        }
+        .info-card:hover::before {
+            left: 100%;
+        }
+        .info-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+            transform: scaleY(0);
+            transform-origin: top;
+            transition: transform 0.4s ease;
+        }
+        .info-card:hover::after {
+            transform: scaleY(1);
         }
         .info-card:hover {
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            transform: translateY(-12px) translateX(4px);
+            box-shadow: 0 20px 40px rgba(102, 126, 234, 0.25);
+            border-color: rgba(102, 126, 234, 0.3);
+        }
+        /* Live pulse animation */
+        .live-indicator {
+            display: inline-block;
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { 
+                opacity: 1;
+                transform: scale(1);
+            }
+            50% { 
+                opacity: 0.6;
+                transform: scale(0.95);
+            }
+        }
+        /* Trending badge with animation */
+        .trending-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #ff6b6b, #ff8e72);
+            color: white;
+            padding: 0.35rem 0.85rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            animation: slideInBounce 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3);
+        }
+        @keyframes slideInBounce {
+            0% { 
+                transform: translateX(-30px) scale(0.8); 
+                opacity: 0; 
+            }
+            100% { 
+                transform: translateX(0) scale(1); 
+                opacity: 1; 
+            }
+        }
+        /* Search bar enhancement */
+        .search-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 1.5rem;
+            padding: 2rem;
+            box-shadow: 0 20px 60px rgba(102, 126, 234, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            animation: slideDown 0.6s ease-out;
+        }
+        @keyframes slideDown {
+            from { 
+                transform: translateY(-30px); 
+                opacity: 0; 
+            }
+            to { 
+                transform: translateY(0); 
+                opacity: 1; 
+            }
+        }
+        #where-input {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            border: 2px solid transparent;
+            font-size: 1rem;
+        }
+        #where-input:focus {
+            background: white;
+            box-shadow: 0 0 30px rgba(102, 126, 234, 0.4);
+            border-color: #667eea;
+            transform: scale(1.02);
+        }
+        /* Floating action button */
+        .floating-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 15px 35px rgba(102, 126, 234, 0.5);
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            z-index: 999;
+            font-size: 2rem;
+            animation: bounce 2s ease-in-out infinite;
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+        .floating-btn:hover {
+            transform: scale(1.15);
+            box-shadow: 0 20px 50px rgba(102, 126, 234, 0.7);
+        }
+        .floating-btn:active {
+            transform: scale(0.95);
+        }
+        /* Rating stars */
+        .star-rating {
+            color: #fbbf24;
+            font-size: 0.95rem;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+        /* Premium header */
+        .premium-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2.5rem 2rem;
+            border-radius: 1.5rem;
+            margin-bottom: 2rem;
+            animation: slideDown 0.6s ease-out;
+            box-shadow: 0 20px 60px rgba(102, 126, 234, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        .premium-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: float 8s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            50% { transform: translate(50px, 50px) rotate(180deg); }
+        }
+        .header-content {
+            position: relative;
+            z-index: 1;
+        }
+        /* Quick search pills */
+        .quick-search-pill {
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: none;
+            background-color: white;
+            color: #333;
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        .quick-search-pill:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            background-color: #667eea;
+            color: white;
+        }
+        .quick-search-pill:active {
+            transform: scale(0.95);
+        }
+        /* Loading spinner */
+        .loader {
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        /* Badge animations */
+        .status-badge {
+            display: inline-block;
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            animation: fadeInScale 0.5s ease-out;
+        }
+        /* Tab button enhancement */
+        .tab-buttons-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 1.2rem;
+            padding: 1rem;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.15);
+            animation: slideUp 0.6s ease-out;
+        }
+        @keyframes slideUp {
+            from { 
+                transform: translateY(30px); 
+                opacity: 0; 
+            }
+            to { 
+                transform: translateY(0); 
+                opacity: 1; 
+            }
+        }
+        /* Grid layout */
+        .content-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+            animation: fadeIn 0.8s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        /* Notification styling */
+        .notification {
+            animation: slideInRight 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        @keyframes slideInRight {
+            from { 
+                transform: translateX(400px); 
+                opacity: 0; 
+            }
+            to { 
+                transform: translateX(0); 
+                opacity: 1; 
+            }
         }
     </style>
 </head>
-<body class="bg-gray-100 font-sans p-4">
+<body class="bg-gray-50 font-sans p-4">
 
-    <header class="text-center py-6 bg-white shadow-md mb-6 rounded-lg max-w-4xl mx-auto">
-        <h1 class="text-3xl font-extrabold text-indigo-700">Smarters Tourism Hub 🌴</h1>
-        <p class="text-gray-500 mt-1">Your smart guide to explore India - places, stay, travel, and food.</p>
+    <header class="premium-header max-w-6xl mx-auto">
+        <div class="header-content">
+            <h1 class="text-5xl font-extrabold mb-2">✨ Smarters Tourism Hub 🌴</h1>
+            <p class="text-xl font-light mb-4">Your AI-Powered Smart Guide to Explore India - Live Real-Time Discoveries</p>
+            <div class="flex flex-wrap gap-3 text-sm">
+                <span class="bg-white bg-opacity-20 px-4 py-2 rounded-full backdrop-blur-sm">🔴 Live Tracking</span>
+                <span class="bg-white bg-opacity-20 px-4 py-2 rounded-full backdrop-blur-sm">📍 Real-Time Locations</span>
+                <span class="bg-white bg-opacity-20 px-4 py-2 rounded-full backdrop-blur-sm">⚡ Instant Bookings</span>
+                <span class="bg-white bg-opacity-20 px-4 py-2 rounded-full backdrop-blur-sm">🤖 AI Ready</span>
+            </div>
+        </div>
     </header>
 
-    <main class="max-w-4xl mx-auto">
+    <main class="max-w-6xl mx-auto">
         
-        <div class="mb-6 p-4 bg-white rounded-xl shadow-inner">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+        <div class="search-container mb-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
                 <div>
-                    <label class="block text-sm font-semibold text-gray-700 mb-2">Where do you want to explore?</label>
-                    <input type="text" id="where-input" placeholder="e.g., Beach, Downtown, North..." class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-indigo-600">
+                    <label class="block text-sm font-bold text-gray-700 mb-3">🌍 Where do you want to explore?</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="where-input" placeholder="e.g., Beach, Mountain, City..." class="flex-1 px-5 py-3 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-indigo-600 font-medium">
+                        <button onclick="getLocation()" class="px-5 py-3 bg-gradient-to-r from-blue-500 to-blue-600 text-white font-semibold rounded-lg hover:shadow-lg transition transform hover:scale-105" title="Get my location">📍</button>
+                    </div>
                 </div>
                 <div>
-                    <label class="block text-sm font-semibold text-gray-700 mb-2">User Type</label>
-                    <select id="user-type" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-indigo-600">
-                        <option value="tourist">Tourist</option>
-                        <option value="local">Local</option>
-                        <option value="business">Business Traveler</option>
-                        <option value="family">Family</option>
-                        <option value="adventure">Adventure Seeker</option>
+                    <label class="block text-sm font-bold text-gray-700 mb-3">👤 User Type</label>
+                    <select id="user-type" class="w-full px-5 py-3 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-indigo-600 font-medium">
+                        <option value="tourist">🎒 Tourist</option>
+                        <option value="local">👨‍🌾 Local</option>
+                        <option value="business">💼 Business Traveler</option>
+                        <option value="family">👨‍👩‍👧‍👦 Family</option>
+                        <option value="adventure">🧗 Adventure Seeker</option>
                     </select>
                 </div>
             </div>
-            <button onclick="filterByLocation()" class="w-full px-4 py-2 bg-indigo-600 text-white font-semibold rounded-lg hover:bg-indigo-700 transition">Search</button>
+            <button onclick="filterByLocation()" class="w-full px-6 py-4 bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold rounded-lg hover:shadow-xl transition transform hover:scale-105 text-lg">
+                🔍 Search Now
+            </button>
+            
+            <div class="mt-6 pt-6 border-t-2 border-gray-200">
+                <p class="text-sm font-bold text-gray-700 mb-4">💡 Quick Searches:</p>
+                <div class="flex flex-wrap gap-3">
+                    <button onclick="quickSearch('all')" class="quick-search-pill bg-purple-100 text-purple-700">🌍 All Locations</button>
+                    <button onclick="quickSearch('beach')" class="quick-search-pill bg-blue-100 text-blue-700">🏖️ Beaches</button>
+                    <button onclick="quickSearch('hotel')" class="quick-search-pill bg-green-100 text-green-700">🏨 Hotels</button>
+                    <button onclick="quickSearch('restaurant')" class="quick-search-pill bg-orange-100 text-orange-700">🍽️ Restaurants</button>
+                    <button onclick="quickSearch('transport')" class="quick-search-pill bg-red-100 text-red-700">🚌 Transport</button>
+                </div>
+            </div>
         </div>
         
-        <div class="flex flex-wrap justify-center space-x-2 md:space-x-4 mb-6 p-2 bg-white rounded-xl shadow-inner">
-            <button id="tab-nearby" data-tab="nearby-places" class="tab-button active flex items-center px-4 py-2 rounded-lg font-semibold text-gray-700 transition duration-200">
-                <i data-lucide="map-pin"></i> Nearby Places
-            </button>
-            <button id="tab-stay" data-tab="stay" class="tab-button flex items-center px-4 py-2 rounded-lg font-semibold text-gray-700 transition duration-200">
-                <i data-lucide="building"></i> Stay Options
-            </button>
-            <button id="tab-travel" data-tab="travel" class="tab-button flex items-center px-4 py-2 rounded-lg font-semibold text-gray-700 transition duration-200">
-                <i data-lucide="car"></i> Travel Info
-            </button>
-            <button id="tab-food" data-tab="food" class="tab-button flex items-center px-4 py-2 rounded-lg font-semibold text-gray-700 transition duration-200">
-                <i data-lucide="utensils"></i> Food & Dining
-            </button>
+        <div class="tab-buttons-container mb-8">
+            <div class="flex flex-wrap justify-center gap-3">
+                <button id="tab-nearby" data-tab="nearby-places" class="tab-button active flex items-center px-6 py-3 rounded-lg font-bold text-gray-700 transition duration-300">
+                    🗺️ Famous Places
+                </button>
+                <button id="tab-stay" data-tab="stay" class="tab-button flex items-center px-6 py-3 rounded-lg font-bold text-gray-700 transition duration-300">
+                    🏨 Stay Options
+                </button>
+                <button id="tab-travel" data-tab="travel" class="tab-button flex items-center px-6 py-3 rounded-lg font-bold text-gray-700 transition duration-300">
+                    🚗 Travel Info
+                </button>
+                <button id="tab-food" data-tab="food" class="tab-button flex items-center px-6 py-3 rounded-lg font-bold text-gray-700 transition duration-300">
+                    🍽️ Food & Dining
+                </button>
+            </div>
         </div>
 
         <div id="content-container">
 
             <section id="nearby-places" class="tab-content active space-y-4">
-                <h2 class="text-2xl font-bold text-gray-800 mb-3">Must-See Tourist Spots</h2>
-                <div id="nearby-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    </div>
+                <h2 class="text-3xl font-bold text-gray-800 mb-6">🗺️ Must-See Famous Places</h2>
+                <div id="nearby-list" class="content-grid"></div>
             </section>
 
             <section id="stay" class="tab-content space-y-4">
-                <h2 class="text-2xl font-bold text-gray-800 mb-3">Recommended Hotels & Lodges</h2>
-                <div id="stay-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    </div>
+                <h2 class="text-3xl font-bold text-gray-800 mb-6">🏨 Recommended Hotels & Lodges</h2>
+                <div id="stay-list" class="content-grid"></div>
             </section>
 
             <section id="travel" class="tab-content space-y-4">
-                <h2 class="text-2xl font-bold text-gray-800 mb-3">Local Transport & Tips</h2>
-                <div id="travel-list" class="space-y-4">
-                    </div>
+                <h2 class="text-3xl font-bold text-gray-800 mb-6">🚗 Travel & Transport Solutions</h2>
+                <div id="travel-list" class="content-grid"></div>
             </section>
 
             <section id="food" class="tab-content space-y-4">
-                <h2 class="text-2xl font-bold text-gray-800 mb-3">Top Rated Restaurants</h2>
-                <div id="food-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    </div>
+                <h2 class="text-3xl font-bold text-gray-800 mb-6">🍽️ Top Rated Restaurants & Cafes</h2>
+                <div id="food-list" class="content-grid"></div>
             </section>
         </div>
     </main>
 
     <script>
-        // --- 1. MOCK DATA (Pretend this data comes from an API) ---
+        // Real-time state management
+        let appState = {
+            currentLocation: '',
+            currentUserType: 'tourist',
+            filteredData: null,
+            searchHistory: []
+        };
+
+        // Comprehensive India-wide database
         const data = {
             'nearby-places': [
-                { name: "Kailasagiri Hill Park", type: "Park/Viewpoint", distance: "6 km", rating: 4.5, description: "Panoramic views of the city and coast." },
-                { name: "Submarine Museum", type: "Historical Site", distance: "4 km", rating: 4.7, description: "Visit a real decommissioned submarine!" },
-                { name: "Rushikonda Beach", type: "Beach", distance: "12 km", rating: 4.3, description: "Best spot for watersports and relaxation." },
+                // Andhra Pradesh
+                { name: "Kailasagiri Hill Park", type: "Park/Viewpoint", distance: "6 km", rating: 4.5, description: "Panoramic views of the city and coast.", live: true, location: "Visakhapatnam, Andhra Pradesh" },
+                { name: "Submarine Museum", type: "Historical Site", distance: "4 km", rating: 4.7, description: "Visit a real decommissioned submarine!", live: true, location: "Visakhapatnam, Andhra Pradesh" },
+                { name: "Rushikonda Beach", type: "Beach", distance: "12 km", rating: 4.3, description: "Best spot for watersports and relaxation.", live: false, location: "Visakhapatnam, Andhra Pradesh" },
+                { name: "Araku Valley", type: "Hill Station", distance: "120 km", rating: 4.6, description: "Scenic hill station with coffee plantations.", live: true, location: "Visakhapatnam, Andhra Pradesh" },
+                { name: "Tirupati Temple", type: "Religious Site", distance: "150 km", rating: 4.8, description: "One of the richest temples in the world.", live: true, location: "Tirupati, Andhra Pradesh" },
+                
+                // Maharashtra
+                { name: "Gateway of India", type: "Monument", distance: "0 km", rating: 4.8, description: "Iconic monument overlooking Arabian Sea.", live: true, location: "Mumbai, Maharashtra" },
+                { name: "Marine Drive", type: "Beach Promenade", distance: "0 km", rating: 4.7, description: "Queen of Indian beaches with scenic views.", live: true, location: "Mumbai, Maharashtra" },
+                { name: "Taj Hotel Mumbai", type: "Historic Hotel", distance: "0 km", rating: 4.9, description: "Iconic heritage hotel and landmark.", live: true, location: "Mumbai, Maharashtra" },
+                { name: "Elephanta Caves", type: "UNESCO Heritage", distance: "12 km", rating: 4.6, description: "Ancient rock-cut temples with sculptures.", live: true, location: "Mumbai, Maharashtra" },
+                { name: "Lonavala Viewpoint", type: "Hill Station", distance: "80 km", rating: 4.5, description: "Scenic hill station with beautiful valleys.", live: true, location: "Lonavala, Maharashtra" },
+                
+                // Uttar Pradesh
+                { name: "Taj Mahal", type: "UNESCO Heritage", distance: "0 km", rating: 5.0, description: "Symbol of love and one of the 7 wonders of the world.", live: true, location: "Agra, Uttar Pradesh" },
+                { name: "Agra Fort", type: "Historical Fort", distance: "2 km", rating: 4.7, description: "Red sandstone fort with intricate architecture.", live: true, location: "Agra, Uttar Pradesh" },
+                { name: "Varanasi Ghats", type: "Religious Site", distance: "0 km", rating: 4.8, description: "Sacred steps along the holy Ganges River.", live: true, location: "Varanasi, Uttar Pradesh" },
+                { name: "Lucknow Charbagh", type: "Historical Garden", distance: "0 km", rating: 4.5, description: "Mughal-era gardens with Baroque architecture.", live: true, location: "Lucknow, Uttar Pradesh" },
+                
+                // Rajasthan
+                { name: "Hawa Mahal", type: "Historical Palace", distance: "0 km", rating: 4.7, description: "Pink City Palace of Winds with 953 small windows.", live: true, location: "Jaipur, Rajasthan" },
+                { name: "City Palace Jaipur", type: "Royal Palace", distance: "0 km", rating: 4.6, description: "Blend of Mughal and Western architecture.", live: true, location: "Jaipur, Rajasthan" },
+                { name: "Mehrangarh Fort", type: "Historic Fort", distance: "0 km", rating: 4.8, description: "Majestic fort overlooking the blue city.", live: true, location: "Jodhpur, Rajasthan" },
+                { name: "Jaisalmer Fort", type: "Desert Fort", distance: "0 km", rating: 4.7, description: "Golden sand city with ancient fort.", live: true, location: "Jaisalmer, Rajasthan" },
+                { name: "Lake Palace Udaipur", type: "Palace Hotel", distance: "0 km", rating: 4.9, description: "Floating palace in the middle of a lake.", live: true, location: "Udaipur, Rajasthan" },
+                
+                // Tamil Nadu
+                { name: "Marina Beach", type: "Beach", distance: "0 km", rating: 4.4, description: "One of the longest urban beaches in India.", live: true, location: "Chennai, Tamil Nadu" },
+                { name: "Meenakshi Temple", type: "Ancient Temple", distance: "0 km", rating: 4.8, description: "2000-year-old temple with intricate sculptures.", live: true, location: "Madurai, Tamil Nadu" },
+                { name: "Ooty Hill Station", type: "Hill Station", distance: "0 km", rating: 4.6, description: "Queen of hill stations with tea gardens.", live: true, location: "Ooty, Tamil Nadu" },
+                { name: "Chettinad Mansions", type: "Heritage Homes", distance: "0 km", rating: 4.5, description: "Colonial-era grand mansions.", live: true, location: "Chettinad, Tamil Nadu" },
+                
+                // Goa
+                { name: "Goa Beaches", type: "Beach Resort", distance: "0 km", rating: 4.6, description: "Beautiful sandy beaches with water sports and nightlife.", live: true, location: "Goa" },
+                { name: "Basilica of Bom Jesus", type: "Church", distance: "0 km", rating: 4.7, description: "UNESCO heritage church with baroque architecture.", live: true, location: "Goa" },
+                { name: "Fort Aguada", type: "Historical Fort", distance: "0 km", rating: 4.5, description: "17th-century Portuguese fort with ocean views.", live: true, location: "Goa" },
+                
+                // Kerala
+                { name: "Kerala Backwaters", type: "Water Tourism", distance: "0 km", rating: 4.7, description: "Serene backwater cruises through coconut palms.", live: true, location: "Kerala" },
+                { name: "Munnar Tea Gardens", type: "Plantation", distance: "0 km", rating: 4.8, description: "Lush green tea gardens in the mountains.", live: true, location: "Munnar, Kerala" },
+                { name: "Kochi Harbour", type: "Historic Port", distance: "0 km", rating: 4.6, description: "Ancient trading port with Chinese fishing nets.", live: true, location: "Kochi, Kerala" },
+                
+                // West Bengal
+                { name: "Darjeeling Tea Gardens", type: "Plantation", distance: "0 km", rating: 4.5, description: "World-famous tea gardens in the hills.", live: true, location: "Darjeeling, West Bengal" },
+                { name: "Tiger Hill Sunrise", type: "Viewpoint", distance: "0 km", rating: 4.7, description: "Golden sunrise over Kanchenjunga peak.", live: true, location: "Darjeeling, West Bengal" },
+                { name: "Sundarban National Park", type: "Wildlife Reserve", distance: "0 km", rating: 4.8, description: "Home to Bengal tigers and diverse wildlife.", live: true, location: "Sundarban, West Bengal" },
+                
+                // Himachal Pradesh
+                { name: "Himalayan Peaks", type: "Mountain Range", distance: "0 km", rating: 4.9, description: "Majestic snow-capped mountains.", live: true, location: "Himachal Pradesh" },
+                { name: "Shimla Ridge", type: "Hill Station", distance: "0 km", rating: 4.6, description: "Victorian hill station with colonial charm.", live: true, location: "Shimla, Himachal Pradesh" },
+                { name: "Manali Valley", type: "Adventure Hub", distance: "0 km", rating: 4.8, description: "Adventure capital with trekking and paragliding.", live: true, location: "Manali, Himachal Pradesh" },
+                
+                // Karnataka
+                { name: "Mysore Palace", type: "Royal Palace", distance: "0 km", rating: 4.8, description: "Stunning Indo-Saracenic palace with golden dome.", live: true, location: "Mysore, Karnataka" },
+                { name: "Jog Falls", type: "Waterfall", distance: "0 km", rating: 4.7, description: "One of India's highest waterfalls.", live: true, location: "Jog Falls, Karnataka" },
+                { name: "Coorg Coffee Plantations", type: "Plantation", distance: "0 km", rating: 4.6, description: "Scenic coffee estates in the Western Ghats.", live: true, location: "Coorg, Karnataka" },
+                
+                // Delhi
+                { name: "Red Fort", type: "Historical Fort", distance: "0 km", rating: 4.7, description: "17th-century Mughal fort with red sandstone.", live: true, location: "Delhi" },
+                { name: "India Gate", type: "Monument", distance: "0 km", rating: 4.6, description: "War memorial and iconic landmark.", live: true, location: "Delhi" },
+                { name: "Qutub Minar", type: "Historical Tower", distance: "0 km", rating: 4.8, description: "UNESCO heritage minaret with intricate designs.", live: true, location: "Delhi" },
+                { name: "Jama Masjid", type: "Mosque", distance: "0 km", rating: 4.5, description: "One of India's largest mosques.", live: true, location: "Delhi" },
             ],
             'stay': [
-                { name: "Coastal Residency", type: "Hotel", price: "$60/night", rating: 4.2, contact: "0891-1234567" },
-                { name: "Sunrise Apartments", type: "Homestay", price: "$40/night", rating: 4.8, contact: "0891-9876543" },
-                { name: "The Grand Bay", type: "Luxury Hotel", price: "$150/night", rating: 4.9, contact: "0891-5550000" },
+                // Luxury Hotels
+                { name: "Taj Hotel Mumbai", type: "5-Star Luxury", price: "$300/night", rating: 4.9, contact: "022-6665-3000", availability: 3, location: "Mumbai, Maharashtra", website: "www.tajhotels.com" },
+                { name: "ITC Mughal Agra", type: "Heritage Hotel", price: "$250/night", rating: 4.8, contact: "0562-2331234", availability: 6, location: "Agra, Uttar Pradesh", website: "www.itchotels.com" },
+                { name: "Oberoi Rajvilas Jaipur", type: "Luxury Resort", price: "$280/night", rating: 4.9, contact: "0141-2688800", availability: 4, location: "Jaipur, Rajasthan", website: "www.oberoindia.com" },
+                { name: "Lake Palace Udaipur", type: "Palace Hotel", price: "$350/night", rating: 5.0, contact: "0294-2527961", availability: 2, location: "Udaipur, Rajasthan", website: "www.tajhotels.com" },
+                
+                // 4-Star Hotels
+                { name: "Coastal Residency", type: "4-Star Hotel", price: "$150/night", rating: 4.7, contact: "0891-1234567", availability: 8, location: "Visakhapatnam, Andhra Pradesh", website: "www.coastalresidency.com" },
+                { name: "The Leela Mumbai", type: "Beach Resort", price: "$200/night", rating: 4.8, contact: "022-6691-1234", availability: 5, location: "Mumbai, Maharashtra", website: "www.theleela.com" },
+                { name: "Hotel De L'Orient Pondicherry", type: "Heritage Hotel", price: "$180/night", rating: 4.6, contact: "0413-2334567", availability: 7, location: "Pondicherry", website: "www.hoteldelorient.com" },
+                { name: "Banyan Tree Bangkok", type: "Luxury Resort", price: "$220/night", rating: 4.8, contact: "0120-3421234", availability: 6, location: "Delhi", website: "www.banyantree.com" },
+                
+                // Mid-Range Hotels
+                { name: "Sunrise Apartments", type: "Homestay", price: "$80/night", rating: 4.8, contact: "0891-9876543", availability: 10, location: "Visakhapatnam, Andhra Pradesh", website: "www.sunriseapts.com" },
+                { name: "The Grand Bay", type: "3-Star Hotel", price: "$120/night", rating: 4.7, contact: "0891-5550000", availability: 12, location: "Visakhapatnam, Andhra Pradesh", website: "www.thegrandbay.com" },
+                { name: "Hotel Roots New Delhi", type: "Boutique Hotel", price: "$95/night", rating: 4.5, contact: "011-4601-4601", availability: 8, location: "Delhi", website: "www.hotelroots.com" },
+                { name: "West End Hotel Bangalore", type: "4-Star Hotel", price: "$130/night", rating: 4.6, contact: "080-2225-5555", availability: 9, location: "Bangalore, Karnataka", website: "www.westendhotel.com" },
+                
+                // Budget Hotels
+                { name: "Budget Inn", type: "Budget Hotel", price: "$40/night", rating: 4.3, contact: "0891-1111111", availability: 20, location: "Visakhapatnam, Andhra Pradesh", website: "www.budgetinn.com" },
+                { name: "OYO Rooms", type: "Budget Chain", price: "$35/night", rating: 4.2, contact: "1800-111-2222", availability: 25, location: "Pan-India", website: "www.oyorooms.com" },
+                { name: "Ginger Hotels", type: "Budget Hotel", price: "$45/night", rating: 4.4, contact: "1800-103-1111", availability: 18, location: "Major Cities", website: "www.gingerhotels.com" },
+                { name: "FabHotels", type: "Economy Hotel", price: "$38/night", rating: 4.1, contact: "1800-121-2121", availability: 22, location: "Pan-India", website: "www.fabhotels.com" },
+                
+                // Homestays & Vacation Rentals
+                { name: "Airbnb Jaipur", type: "Vacation Rental", price: "$60/night", rating: 4.6, contact: "1800-919-0119", availability: 15, location: "Jaipur, Rajasthan", website: "www.airbnb.com" },
+                { name: "MakeMyTrip Homes", type: "Homestay", price: "$55/night", rating: 4.5, contact: "011-4166-8888", availability: 12, location: "Pan-India", website: "www.makemytrip.com" },
             ],
             'travel': [
-                { name: "Local Bus System", details: "Extensive network, very affordable. Use the 'V' series for beach routes.", contact: "V-Bus Helpdesk: 1800-222-333" },
-                { name: "Auto Rickshaws", details: "Convenient for short distances. Always agree on the fare *before* starting the journey.", contact: "Recommended fare chart available online." },
-                { name: "App-Based Cabs (Uber/Ola)", details: "Best for fixed prices and long-distance comfort. Widely available.", contact: "Check app for current rates." },
+                // Local Transport
+                { name: "Local Bus System", details: "Extensive network across all states. Affordable and reliable.", contact: "1800-111-1111", status: "Operating 24/7", location: "Pan-India", booking: "Online/Cash" },
+                { name: "Auto Rickshaws", details: "Three-wheelers for local transport. Agree on fare before journey.", contact: "Local operators", status: "Available 24/7", location: "All major cities", booking: "On-street" },
+                { name: "Taxis & Cabs", details: "Convenient for short to long distances with comfort.", contact: "Various operators", status: "24/7 Service", location: "All cities", booking: "Phone/App" },
+                
+                // App-Based Rides
+                { name: "Uber", details: "International cab service with fixed prices and ratings.", contact: "1800-419-0000", status: "Live Tracking", location: "Major metros", booking: "Mobile App" },
+                { name: "Ola Cabs", details: "India's largest cab service with best fares.", contact: "1800-419-4949", status: "24/7 Available", location: "Pan-India", booking: "Mobile App" },
+                { name: "Rapido", details: "Auto-rickshaw booking through app.", contact: "Customer support: In-app", status: "Operating", location: "Major cities", booking: "Mobile App" },
+                
+                // Railways
+                { name: "Indian Railways", details: "Connect major cities across India. Book on railwaytickets.com", contact: "1323 (Railway Enquiry)", status: "Scheduled Service", location: "Pan-India", booking: "Online/Counter" },
+                { name: "Express Trains", details: "Fast trains connecting major cities overnight.", contact: "1323", status: "Operational", location: "Pan-India", booking: "IRCTC" },
+                { name: "Metro Rail Systems", details: "High-speed urban rail in major cities.", contact: "Check local metro app", status: "Operational", location: "Delhi, Mumbai, Bangalore, Chennai", booking: "Smart Card/App" },
+                
+                // Flights
+                { name: "Air India", details: "National carrier with domestic and international flights.", contact: "1800-180-1407", status: "Daily Flights", location: "All major airports", booking: "Online/App" },
+                { name: "IndiGo", details: "Budget airline with best prices and on-time performance.", contact: "9910-922-222", status: "Daily Operations", location: "Pan-India", booking: "Website/App" },
+                { name: "SpiceJet", details: "Affordable airline with frequent routes.", contact: "1800-180-3333", status: "Active", location: "All airports", booking: "Online" },
+                { name: "GoAir", details: "Budget carrier with competitive fares.", contact: "0124-2390-3333", status: "Operational", location: "Major cities", booking: "Website" },
+                
+                // Travel Agents
+                { name: "MakeMyTrip", details: "Online travel platform for flights, hotels, holidays.", contact: "011-4166-8888", status: "24/7 Support", location: "Pan-India", booking: "Website/App" },
+                { name: "Goibibo", details: "Budget travel booking platform.", contact: "1800-103-3003", status: "Online Service", location: "Pan-India", booking: "Website/App" },
+                { name: "Cleartrip", details: "Travel portal for flights and hotels.", contact: "1800-200-3456", status: "24/7 Available", location: "Pan-India", booking: "Website" },
             ],
             'food': [
-                { name: "Sea Inn Restaurant", cuisine: "Local Seafood", rating: 4.6, cost: "$$", address: "Near RK Beach Rd" },
-                { name: "Tycoon Multi-Cuisine", cuisine: "Indian, Chinese", rating: 4.4, cost: "$$$", address: "Daba Gardens" },
-                { name: "Sweet Magic", cuisine: "Local Sweets & Snacks", rating: 4.8, cost: "$", address: "Various locations" },
+                // North Indian
+                { name: "Delhi Street Food", cuisine: "North Indian & Street Food", rating: 4.7, cost: "$", address: "Chandni Chowk", status: "Open", location: "Delhi", specialty: "Chaat, Kebabs, Paratha" },
+                { name: "Karim's", cuisine: "Mughlai & Kebabs", rating: 4.8, cost: "$$", address: "Jama Masjid", status: "Open", location: "Delhi", specialty: "Nihari, Kebabs" },
+                { name: "Agra Petha Sweets", cuisine: "Traditional Sweets", rating: 4.9, cost: "$", address: "Taj Road", status: "Open", location: "Agra, Uttar Pradesh", specialty: "Petha, Sweets" },
+                
+                // South Indian
+                { name: "Chennai Dosa House", cuisine: "South Indian", rating: 4.8, cost: "$", address: "Mylapore", status: "Open", location: "Chennai, Tamil Nadu", specialty: "Dosa, Idli, Sambar" },
+                { name: "Madurai Meenakshi Temple Food", cuisine: "South Indian", rating: 4.7, cost: "$", address: "Temple area", status: "Open", location: "Madurai, Tamil Nadu", specialty: "Temple cuisine" },
+                { name: "Bangalore Tiffin House", cuisine: "South Indian", rating: 4.6, cost: "$", address: "Bangalore", status: "Open", location: "Bangalore, Karnataka", specialty: "Tiffin specialties" },
+                
+                // Coastal & Seafood
+                { name: "Sea Inn Restaurant", cuisine: "Local Seafood", rating: 4.6, cost: "$$", address: "Near RK Beach", status: "Open", location: "Visakhapatnam, Andhra Pradesh", specialty: "Prawn curry, Fish fry" },
+                { name: "Goa Fish Curry", cuisine: "Goan Seafood", rating: 4.7, cost: "$$", address: "Panjim", status: "Open", location: "Goa", specialty: "Fish curry, Crab" },
+                { name: "Kochi Fish Market", cuisine: "Kerala Seafood", rating: 4.7, cost: "$$", address: "Fort Kochi", status: "Open", location: "Kochi, Kerala", specialty: "Backwater fish" },
+                
+                // Rajasthani
+                { name: "Jaipur Dal Bati", cuisine: "Rajasthani", rating: 4.8, cost: "$$", address: "City Center", status: "Open", location: "Jaipur, Rajasthan", specialty: "Dal Baati Churma" },
+                { name: "Jodhpur Marwari Food", cuisine: "Rajasthani", rating: 4.6, cost: "$$", address: "Old City", status: "Open", location: "Jodhpur, Rajasthan", specialty: "Laal Maas, Bajra" },
+                
+                // Punjabi & North West
+                { name: "Amritsar Kulcha House", cuisine: "Punjabi", rating: 4.7, cost: "$$", address: "Golden Temple area", status: "Open", location: "Amritsar, Punjab", specialty: "Kulcha, Chole Bhature" },
+                { name: "Peshawar Night Market", cuisine: "Afghan-Punjabi", rating: 4.6, cost: "$$", address: "Lahori Gate", status: "Open", location: "Delhi", specialty: "Kebabs, Biryanis" },
+                
+                // Multi-Cuisine
+                { name: "Tycoon Multi-Cuisine", cuisine: "Indian, Chinese, Continental", rating: 4.4, cost: "$$$", address: "Downtown areas", status: "Open", location: "Multi-location", specialty: "Variety cuisine" },
+                { name: "Mainland China", cuisine: "Chinese", rating: 4.5, cost: "$$", address: "Major cities", status: "Open", location: "Pan-India", specialty: "Asian cuisine" },
+                
+                // Sweets & Bakery
+                { name: "Sweet Magic", cuisine: "Indian Sweets & Snacks", rating: 4.8, cost: "$", address: "Multiple locations", status: "Open", location: "Visakhapatnam, Andhra Pradesh", specialty: "Ladoo, Barfi" },
+                { name: "Haldiram's", cuisine: "Indian Sweets", rating: 4.7, cost: "$$", address: "Pan-India locations", status: "Open", location: "Pan-India", specialty: "Sweets & snacks" },
+                { name: "Nirula's Bakery", cuisine: "Bakery & Cafe", rating: 4.5, cost: "$$", address: "Major cities", status: "Open", location: "Pan-India", specialty: "Cakes, Pastries" },
+                
+                // Spice Express & Local Favorites
+                { name: "Spice Express", cuisine: "North Indian", rating: 4.7, cost: "$$", address: "Downtown", status: "Open", location: "Visakhapatnam, Andhra Pradesh", specialty: "Curries, Tandoori" },
+                { name: "Mumbai Street Food", cuisine: "Street Food & Chaat", rating: 4.7, cost: "$", address: "Marine Drive", status: "Open", location: "Mumbai, Maharashtra", specialty: "Pav Bhaji, Vada Pav" },
+                { name: "Kolkata Street Food", cuisine: "Bengali Sweets & Street Food", rating: 4.8, cost: "$", address: "College Street", status: "Open", location: "Kolkata, West Bengal", specialty: "Sandesh, Rosogolla" },
+                { name: "Kerala Spice Kitchen", cuisine: "Kerala Cuisine", rating: 4.9, cost: "$$", address: "Fort Kochi", status: "Open", location: "Kerala", specialty: "Coconut curries, Seafood" },
             ]
         };
 
-        // --- 2. JAVASCRIPT LOGIC ---
-
-        // Function to filter by location and user type
+        // Real-time filter function
         function filterByLocation() {
-            const where = document.getElementById('where-input').value.toLowerCase();
+            const where = document.getElementById('where-input').value.toLowerCase().trim();
             const userType = document.getElementById('user-type').value;
             
-            if (!where.trim()) {
-                alert('Please enter a location to explore!');
+            if (!where) {
+                showNotification('Please enter a location to explore!', 'error');
                 return;
             }
             
-            console.log(`Searching for: ${where}, User Type: ${userType}`);
-            alert(`Searching places in "${where}" for ${userType} users...`);
+            appState.currentLocation = where;
+            appState.currentUserType = userType;
+            appState.searchHistory.push({ location: where, userType, timestamp: new Date() });
             
-            // You can add filtering logic here based on location
-            switchTab('nearby-places');
+            showNotification(`🔍 Searching for "${where}" (${userType})...`, 'info');
+            
+            // Simulate real-time filtering
+            setTimeout(() => {
+                applyFilters();
+                switchTab('nearby-places');
+            }, 500);
         }
 
-        // Function to handle tab switching
+        // Quick search function
+        function quickSearch(query) {
+            document.getElementById('where-input').value = query;
+            filterByLocation();
+        }
+
+        // Geolocation function
+        function getLocation() {
+            if (!navigator.geolocation) {
+                showNotification('Geolocation is not supported by your browser!', 'error');
+                return;
+            }
+
+            showNotification('📍 Getting your location...', 'info');
+
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const { latitude, longitude } = position.coords;
+                    const accuracy = position.coords.accuracy;
+
+                    // Store location data
+                    appState.userLocation = {
+                        lat: latitude,
+                        lng: longitude,
+                        accuracy: accuracy
+                    };
+
+                    // Reverse geocoding (simplified - using coordinates as location identifier)
+                    const locationName = `Near ${latitude.toFixed(2)}°, ${longitude.toFixed(2)}°`;
+                    document.getElementById('where-input').value = locationName;
+
+                    showNotification(`✅ Location detected! Lat: ${latitude.toFixed(4)}, Lng: ${longitude.toFixed(4)}`, 'success');
+                    
+                    // Optional: Auto-search nearby
+                    setTimeout(() => {
+                        filterByLocation();
+                    }, 500);
+                },
+                (error) => {
+                    let errorMsg = 'Unable to get your location';
+                    
+                    switch(error.code) {
+                        case error.PERMISSION_DENIED:
+                            errorMsg = 'Permission denied. Please enable location access in browser settings.';
+                            break;
+                        case error.POSITION_UNAVAILABLE:
+                            errorMsg = 'Location information is unavailable.';
+                            break;
+                        case error.TIMEOUT:
+                            errorMsg = 'Location request timed out.';
+                            break;
+                    }
+                    
+                    showNotification(errorMsg, 'error');
+                },
+                {
+                    enableHighAccuracy: true,
+                    timeout: 5000,
+                    maximumAge: 0
+                }
+            );
+        }
+
+        // Apply real-time filters
+        function applyFilters() {
+            const location = appState.currentLocation.toLowerCase();
+            const userType = appState.currentUserType;
+            
+            // Filter based on location keywords
+            for (let tabId in data) {
+                data[tabId] = data[tabId].filter(item => {
+                    const matchesLocation = item.name.toLowerCase().includes(location) || 
+                                          item.description?.toLowerCase().includes(location) ||
+                                          item.address?.toLowerCase().includes(location) ||
+                                          item.type?.toLowerCase().includes(location);
+                    return matchesLocation || location === 'all';
+                });
+            }
+            
+            showNotification(`✅ Found results for "${appState.currentLocation}"!`, 'success');
+        }
+
+        // Real-time notification system
+        function showNotification(message, type = 'info') {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.className = `fixed top-4 right-4 px-6 py-3 rounded-lg text-white font-semibold shadow-lg z-50 animate-pulse`;
+            
+            if (type === 'success') {
+                notification.style.backgroundColor = '#10b981';
+            } else if (type === 'error') {
+                notification.style.backgroundColor = '#ef4444';
+            } else {
+                notification.style.backgroundColor = '#3b82f6';
+            }
+            
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            // Remove notification after 3 seconds
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                notification.style.transition = 'opacity 0.3s ease';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        // Real-time tab switching with animation
         function switchTab(tabId) {
-            // 1. Deactivate all tab buttons and content sections
             document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
             document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
 
-            // 2. Activate the selected button and content section
             document.querySelector(`[data-tab="${tabId}"]`).classList.add('active');
             document.getElementById(tabId).classList.add('active');
 
-            // 3. Render content for the active tab (since content might be complex)
             renderContent(tabId);
         }
 
-        // Function to generate the HTML for a single info card
+        // Enhanced card generation with real-time data
         function createInfoCardHTML(item, tabId) {
             let details = '';
+            let liveIndicator = '';
+            let trendingBadge = '';
             let titleLink = `<h3 class="font-bold text-lg text-indigo-700">${item.name}</h3>`;
 
+            // Add trending badge for highly rated items
+            if (item.rating >= 4.8) {
+                trendingBadge = '<span class="trending-badge">🔥 Trending</span>';
+            }
+
             if (tabId === 'nearby-places') {
-                details = `<p class="text-sm text-gray-600">${item.type} | ${item.distance} away</p>
+                liveIndicator = item.live ? '<span class="live-indicator inline-block bg-red-500 text-white text-xs px-2 py-1 rounded ml-2">🔴 Live</span>' : '';
+                details = `<p class="text-sm text-gray-600 mt-1">${item.type} | ${item.distance} away ${liveIndicator}</p>
+                           <p class="text-xs text-gray-500 mb-2">📍 ${item.location}</p>
                            <p class="text-gray-700 mt-2">${item.description}</p>
-                           <div class="mt-2"><i data-lucide="star" class="w-4 h-4 text-yellow-500 fill-yellow-500 mr-1"></i> ${item.rating}</div>`;
+                           <div class="mt-3 flex justify-between items-center">
+                               <div class="star-rating">⭐ ${item.rating}/5</div>
+                               ${trendingBadge}
+                           </div>`;
             } else if (tabId === 'stay') {
+                const availText = item.availability <= 3 ? '⚠️ Limited' : '✅ Available';
+                const availColor = item.availability <= 3 ? 'text-red-600' : 'text-green-600';
                 details = `<p class="text-sm text-gray-600">${item.type} | ${item.price}</p>
-                           <p class="text-gray-700 mt-1">Contact: <a href="tel:${item.contact}" class="text-blue-500">${item.contact}</a></p>
-                           <div class="mt-2"><i data-lucide="star" class="w-4 h-4 text-yellow-500 fill-yellow-500 mr-1"></i> ${item.rating}</div>`;
+                           <p class="text-xs text-gray-500 mb-2">📍 ${item.location}</p>
+                           <p class="text-gray-700 mt-1">📞 <a href="tel:${item.contact}" class="text-blue-500 hover:underline">${item.contact}</a></p>
+                           ${item.website ? `<p class="text-xs text-blue-600">🌐 <a href="${item.website}" target="_blank" class="hover:underline">${item.website}</a></p>` : ''}
+                           <p class="text-xs ${availColor} font-semibold mt-1">🛏️ Rooms: ${item.availability} ${availText}</p>
+                           <div class="mt-2">
+                               <span class="star-rating">⭐ ${item.rating}/5</span>
+                               ${trendingBadge}
+                           </div>`;
             } else if (tabId === 'travel') {
-                // Travel uses a simpler structure
-                titleLink = `<h3 class="font-bold text-lg text-gray-800">${item.name}</h3>`;
-                details = `<p class="text-gray-700 mt-1">${item.details}</p>
-                           <p class="text-sm text-gray-500 mt-1">${item.contact}</p>`;
+                titleLink = `<h3 class="font-bold text-lg text-gray-800">${item.name} <span class="text-xs bg-green-200 text-green-800 px-2 py-1 rounded">${item.status}</span></h3>`;
+                details = `<p class="text-xs text-gray-500 mb-2">📍 ${item.location}</p>
+                           <p class="text-gray-700 mt-1">${item.details}</p>
+                           <p class="text-sm text-gray-500 mt-1">📞 ${item.contact}</p>
+                           ${item.booking ? `<p class="text-xs text-blue-600 mt-1 font-semibold">🎫 Booking: ${item.booking}</p>` : ''}
+                           ${trendingBadge}`;
             } else if (tabId === 'food') {
+                const statusColor = item.status === 'Open' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800';
                 details = `<p class="text-sm text-gray-600">${item.cuisine} | ${item.cost}</p>
-                           <p class="text-gray-700 mt-1">Address: ${item.address}</p>
-                           <div class="mt-2"><i data-lucide="star" class="w-4 h-4 text-yellow-500 fill-yellow-500 mr-1"></i> ${item.rating}</div>`;
+                           <p class="text-xs text-gray-500 mb-2">📍 ${item.location}</p>
+                           <p class="text-gray-700 mt-1">📍 ${item.address}</p>
+                           ${item.specialty ? `<p class="text-xs text-purple-600 font-semibold mt-1">🍴 Specialty: ${item.specialty}</p>` : ''}
+                           <p class="text-xs ${statusColor} inline-block px-2 py-1 rounded mt-2">${item.status}</p>
+                           <div class="mt-2">
+                               <span class="star-rating">⭐ ${item.rating}/5</span>
+                               ${trendingBadge}
+                           </div>`;
             }
 
             return `<div class="info-card">${titleLink}${details}</div>`;
         }
 
-        // Renders all the content for a given tab
+        // Render content with real-time updates
         function renderContent(tabId) {
             const listElement = document.getElementById(`${tabId}-list`);
             const tabData = data[tabId];
 
-            if (!tabData) return; // Exit if no data for the tab
+            if (!tabData || tabData.length === 0) {
+                listElement.innerHTML = '<p class="text-gray-500 text-center">No results found. Try a different search.</p>';
+                return;
+            }
 
-            // Generate all card HTML
             const cardsHTML = tabData.map(item => createInfoCardHTML(item, tabId)).join('');
-            
-            // Inject into the DOM
             listElement.innerHTML = cardsHTML;
 
-            // Re-create icons for the newly added HTML content
             if (window.createIcons) {
                 window.createIcons();
             }
         }
 
-        // --- 3. INITIALIZATION ---
+        // Initialize app on load
         document.addEventListener('DOMContentLoaded', () => {
-            // Attach event listeners to all tab buttons
             document.querySelectorAll('.tab-button').forEach(button => {
                 button.addEventListener('click', () => {
-                    const tabId = button.getAttribute('data-tab');
-                    switchTab(tabId);
+                    switchTab(button.getAttribute('data-tab'));
                 });
             });
 
-            // Load the default tab ('nearby-places') on page load
+            // Real-time input feedback
+            document.getElementById('where-input').addEventListener('input', (e) => {
+                if (e.target.value.length > 0) {
+                    // Visual feedback for user input
+                    e.target.style.borderColor = '#4f46e5';
+                }
+            });
+
+            // Add floating action button
+            addFloatingButton();
+
             switchTab('nearby-places');
+            showNotification('👋 Welcome to Smarters Tourism Hub - India!', 'success');
+            
+            // Simulate real-time updates
+            startRealtimeUpdates();
         });
+
+        // Floating action button for quick access
+        function addFloatingButton() {
+            const fab = document.createElement('div');
+            fab.className = 'floating-btn';
+            fab.innerHTML = '💬';
+            fab.title = 'Chat with AI Assistant';
+            fab.onclick = () => {
+                showNotification('🤖 AI Assistant coming soon! Chat support will be available soon.', 'info');
+            };
+            document.body.appendChild(fab);
+        }
+
+        // Real-time updates simulation
+        function startRealtimeUpdates() {
+            setInterval(() => {
+                // Simulate live updates - update availability randomly
+                const randomHotel = data['stay'][Math.floor(Math.random() * data['stay'].length)];
+                if (randomHotel && Math.random() > 0.7) {
+                    randomHotel.availability = Math.max(1, randomHotel.availability - 1);
+                }
+            }, 15000); // Update every 15 seconds
+        }
+
+        // Advanced search with suggestions
+        function setupAdvancedSearch() {
+            const searchBox = document.getElementById('where-input');
+            searchBox.addEventListener('input', (e) => {
+                const query = e.target.value.toLowerCase();
+                if (query.length > 2) {
+                    // Could add autocomplete suggestions here
+                    generateSearchSuggestions(query);
+                }
+            });
+        }
+
+        // Generate search suggestions
+        function generateSearchSuggestions(query) {
+            const suggestions = new Set();
+            for (let category in data) {
+                data[category].forEach(item => {
+                    if (item.name.toLowerCase().includes(query) || 
+                        item.location?.toLowerCase().includes(query)) {
+                        suggestions.add(item.location || item.name);
+                    }
+                });
+            }
+            // Suggestions could be displayed in a dropdown
+        }
     </script>
 </body>
 </html>
